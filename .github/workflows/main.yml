@@ -19,7 +19,17 @@ jobs:
       - run: mkdir -p www && cp index.html www/index.html && cp node_modules/jszip/dist/jszip.min.js www/jszip.min.js
       - run: npx cap add android
       - run: npx cap sync android
-      - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
+      - name: Compilar
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ok=0
+          for i in 1 2 3 4; do
+            ./gradlew assembleDebug --no-daemon && ok=1 && break
+            echo "Falhou, tentando de novo..."
+            sleep 40
+          done
+          [ $ok = 1 ]
       - uses: actions/upload-artifact@v4
         with:
           name: leitor-ia-apk
